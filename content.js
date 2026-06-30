@@ -339,9 +339,12 @@
     return link;
   }
 
+  // Check if the current page is a real Amazon search-results page
+  const isSearchResultsPage = () => window.location.pathname === '/s';
+
   // Function to apply filters to search results
   const applyFilters = () => {
-    if (!window.location.pathname.includes('/s')) return; // Only apply on search results pages
+    if (!isSearchResultsPage()) return; // Only apply on real search-results pages
     
     const filtersEnabled = localStorage.getItem('amazon-filters-enabled') !== 'false'; // Default to enabled
     
@@ -710,7 +713,7 @@
 
   // Check if we're on a search results page and apply filters
   const handleSearchResultsPage = () => {
-    if (window.location.pathname.includes('/s')) {
+    if (isSearchResultsPage()) {
       // Add filter controls to the search results page with a simple, safe approach
       setTimeout(() => {
         if (!document.getElementById('search-results-filters')) {
