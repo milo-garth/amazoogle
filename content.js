@@ -355,7 +355,6 @@
         product.style.display = '';
         product.removeAttribute('data-filtered');
       });
-      addFilterStatusIndicator(false, 0, 0);
       return;
     }
     
@@ -547,205 +546,183 @@
       console.log('Amazon filters: Ensured pagination container is visible');
     }
     
-    // Add filter status indicator
-    addFilterStatusIndicator(hideSponsored, minRating, minReviews);
   };
 
-  // Add filter status indicator to search results page
-  const addFilterStatusIndicator = (hideSponsored, minRating, minReviews) => {
-    let indicator = document.getElementById('filter-status-indicator');
-    if (!indicator) {
-      indicator = document.createElement('div');
-      indicator.id = 'filter-status-indicator';
-      indicator.style.cssText = `
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background: rgba(0,0,0,0.8);
-        color: white;
-        padding: 10px;
-        border-radius: 5px;
-        font-size: 12px;
-        z-index: 9999;
-        max-width: 250px;
-      `;
-      document.body.appendChild(indicator);
-    }
-    
-    const filters = [];
-    if (hideSponsored) filters.push('Hide Sponsored');
-    if (minRating > 0) filters.push(`Min Rating: ${minRating}+`);
-    if (minReviews > 0) filters.push(`Min Reviews: ${minReviews}+`);
-    
-    if (filters.length > 0) {
-      indicator.innerHTML = `Active Filters:<br>${filters.join('<br>')}`;
-      indicator.style.display = 'block';
-    } else {
-      indicator.style.display = 'none';
-    }
+  // Create the collapsible filter widget for search results pages
+  const createFilterWidget = () => {
+    const widget = document.createElement('div');
+    widget.id = 'amazon-filter-widget';
+
+    const isCollapsed = localStorage.getItem('amazon-filters-collapsed') !== 'false'; // Default to collapsed
+    widget.className = isCollapsed ? 'collapsed' : '';
+
+    // Collapsed chip
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'filter-widget-chip';
+    chip.textContent = '▾ Filters';
+    chip.addEventListener('click', () => setWidgetCollapsed(widget, false));
+
+    // Expanded row
+    const row = document.createElement('div');
+    row.className = 'filter-widget-row';
+
+    const collapseBtn = document.createElement('button');
+    collapseBtn.type = 'button';
+    collapseBtn.className = 'filter-widget-icon filter-widget-collapse';
+    collapseBtn.title = 'Collapse filters';
+    collapseBtn.textContent = '⏷';
+    collapseBtn.addEventListener('click', () => setWidgetCollapsed(widget, true));
+
+    const masterBtn = document.createElement('button');
+    masterBtn.type = 'button';
+    masterBtn.className = 'filter-widget-icon filter-widget-master';
+    masterBtn.textContent = '⏻';
+
+    const sponsoredBtn = document.createElement('button');
+    sponsoredBtn.type = 'button';
+    sponsoredBtn.className = 'filter-widget-icon filter-widget-sponsored';
+    sponsoredBtn.textContent = '💲';
+
+    const ratingGroup = createEditableFilterValue('⭐', 'rating', 'amazon-min-rating');
+    const reviewsGroup = createEditableFilterValue('📝', 'reviews', 'amazon-min-reviews');
+
+    row.appendChild(collapseBtn);
+    row.appendChild(createDivider());
+    row.appendChild(masterBtn);
+    row.appendChild(createDivider());
+    row.appendChild(sponsoredBtn);
+    row.appendChild(ratingGroup);
+    row.appendChild(reviewsGroup);
+
+    widget.appendChild(chip);
+    widget.appendChild(row);
+
+    // Initialize control states from storage
+    const filtersEnabled = localStorage.getItem('amazon-filters-enabled') !== 'false'; // Default to enabled
+    const hideSponsored = localStorage.getItem('amazon-hide-sponsored') === 'true';
+
+    setMasterState(masterBtn, row, filtersEnabled);
+    setSponsoredState(sponsoredBtn, hideSponsored);
+
+    masterBtn.addEventListener('click', () => {
+      const nowEnabled = !(localStorage.getItem('amazon-filters-enabled') !== 'false');
+      localStorage.setItem('amazon-filters-enabled', nowEnabled.toString());
+      setMasterState(masterBtn, row, nowEnabled);
+      applyFilters();
+    });
+
+    sponsoredBtn.addEventListener('click', () => {
+      const nowHidden = localStorage.getItem('amazon-hide-sponsored') !== 'true';
+      localStorage.setItem('amazon-hide-sponsored', nowHidden.toString());
+      setSponsoredState(sponsoredBtn, nowHidden);
+      applyFilters();
+    });
+
+    return widget;
   };
 
-  // Create filter controls for search results pages
-  const createSearchFilters = () => {
-    // Create filter controls container
-    const filterContainer = document.createElement('div');
-    filterContainer.id = 'search-results-filters';
-    filterContainer.className = 'search-results-filters';
-    
-    // Master toggle for all filters
-    const masterToggle = document.createElement('label');
-    masterToggle.className = 'filter-toggle';
-    masterToggle.style.fontWeight = 'bold';
-    masterToggle.style.borderBottom = '1px solid #ddd';
-    masterToggle.style.paddingBottom = '8px';
-    masterToggle.style.marginBottom = '8px';
-    const masterCheckbox = document.createElement('input');
-    masterCheckbox.type = 'checkbox';
-    masterCheckbox.id = 'filters-master-toggle';
-    masterCheckbox.checked = localStorage.getItem('amazon-filters-enabled') !== 'false'; // Default to enabled
-    const masterLabel = document.createElement('span');
-    masterLabel.textContent = 'Enable Filters';
-    masterToggle.appendChild(masterCheckbox);
-    masterToggle.appendChild(masterLabel);
+  // Toggle the widget between its collapsed chip and expanded row
+  const setWidgetCollapsed = (widget, collapsed) => {
+    widget.classList.toggle('collapsed', collapsed);
+    localStorage.setItem('amazon-filters-collapsed', collapsed.toString());
+  };
 
-    // Sponsored products toggle
-    const sponsoredToggle = document.createElement('label');
-    sponsoredToggle.className = 'filter-toggle';
-    const sponsoredCheckbox = document.createElement('input');
-    sponsoredCheckbox.type = 'checkbox';
-    sponsoredCheckbox.id = 'hide-sponsored-results';
-    sponsoredCheckbox.checked = localStorage.getItem('amazon-hide-sponsored') === 'true';
-    const sponsoredLabel = document.createElement('span');
-    sponsoredLabel.textContent = 'Hide Sponsored';
-    sponsoredToggle.appendChild(sponsoredCheckbox);
-    sponsoredToggle.appendChild(sponsoredLabel);
+  // Visually reflect the master enable/disable state
+  const setMasterState = (masterBtn, row, enabled) => {
+    masterBtn.classList.toggle('active', enabled);
+    masterBtn.title = enabled ? 'Disable filters' : 'Enable filters';
+    row.classList.toggle('filters-disabled', !enabled);
+  };
 
-    // Rating filter with numeric input
-    const ratingFilter = document.createElement('div');
-    ratingFilter.className = 'filter-input';
-    const ratingLabel = document.createElement('label');
-    ratingLabel.textContent = 'Min Rating:';
-    ratingLabel.htmlFor = 'rating-filter-results';
-    const ratingInput = document.createElement('input');
-    ratingInput.type = 'number';
-    ratingInput.id = 'rating-filter-results';
-    ratingInput.min = '0';
-    ratingInput.max = '5';
-    ratingInput.step = '0.1';
-    ratingInput.placeholder = '0';
-    ratingInput.value = localStorage.getItem('amazon-min-rating') || '';
-    ratingFilter.appendChild(ratingLabel);
-    ratingFilter.appendChild(ratingInput);
+  // Visually reflect the hide-sponsored state
+  const setSponsoredState = (sponsoredBtn, hidden) => {
+    sponsoredBtn.classList.toggle('active', hidden);
+    sponsoredBtn.title = hidden ? 'Showing sponsored: click to hide' : 'Hide sponsored';
+  };
 
-    // Review count filter with numeric input
-    const reviewCountFilter = document.createElement('div');
-    reviewCountFilter.className = 'filter-input';
-    const reviewCountLabel = document.createElement('label');
-    reviewCountLabel.textContent = 'Min Reviews:';
-    reviewCountLabel.htmlFor = 'review-count-filter-results';
-    const reviewCountInput = document.createElement('input');
-    reviewCountInput.type = 'number';
-    reviewCountInput.id = 'review-count-filter-results';
-    reviewCountInput.min = '0';
-    reviewCountInput.step = '1';
-    reviewCountInput.placeholder = '0';
-    reviewCountInput.value = localStorage.getItem('amazon-min-reviews') || '';
-    reviewCountFilter.appendChild(reviewCountLabel);
-    reviewCountFilter.appendChild(reviewCountInput);
+  const createDivider = () => {
+    const divider = document.createElement('span');
+    divider.className = 'filter-widget-divider';
+    return divider;
+  };
 
-    // Save filter settings when changed
-    masterCheckbox.addEventListener('change', () => {
-      localStorage.setItem('amazon-filters-enabled', masterCheckbox.checked);
-      
-      // Enable/disable other filter controls
-      const controls = [sponsoredCheckbox, ratingInput, reviewCountInput];
-      controls.forEach(control => {
-        control.disabled = !masterCheckbox.checked;
-        control.style.opacity = masterCheckbox.checked ? '1' : '0.5';
+  // Build a click-to-edit numeric value control (used for rating + reviews)
+  const createEditableFilterValue = (icon, filterKey, storageKey) => {
+    const group = document.createElement('span');
+    group.className = 'filter-widget-value-group';
+
+    const iconLabel = document.createElement('span');
+    iconLabel.className = 'filter-widget-icon-label';
+    iconLabel.textContent = icon;
+
+    const value = document.createElement('span');
+    value.className = 'filter-widget-value';
+    value.dataset.filter = filterKey;
+    value.textContent = localStorage.getItem(storageKey) || '0';
+
+    const startEdit = () => {
+      const originalValue = value.textContent;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.className = 'filter-widget-edit-input';
+      input.min = '0';
+      input.step = filterKey === 'rating' ? '0.1' : '1';
+      if (filterKey === 'rating') input.max = '5';
+      input.value = originalValue;
+
+      const commit = () => {
+        const parsed = filterKey === 'rating' ? parseFloat(input.value) : parseInt(input.value, 10);
+        const finalValue = isNaN(parsed) ? 0 : parsed;
+        localStorage.setItem(storageKey, finalValue.toString());
+        value.textContent = finalValue.toString();
+        input.replaceWith(value);
+        applyFilters();
+      };
+
+      const cancel = () => {
+        input.removeEventListener('blur', commit);
+        value.textContent = originalValue;
+        input.replaceWith(value);
+      };
+
+      input.addEventListener('input', () => {
+        const parsed = filterKey === 'rating' ? parseFloat(input.value) : parseInt(input.value, 10);
+        localStorage.setItem(storageKey, (isNaN(parsed) ? 0 : parsed).toString());
+        applyFilters();
       });
-      
-      // Update labels opacity too
-      const labels = [sponsoredToggle, ratingFilter, reviewCountFilter];
-      labels.forEach(label => {
-        label.style.opacity = masterCheckbox.checked ? '1' : '0.5';
+
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          input.blur();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          cancel();
+        }
       });
-      
-      applyFilters();
-    });
-    
-    sponsoredCheckbox.addEventListener('change', () => {
-      localStorage.setItem('amazon-hide-sponsored', sponsoredCheckbox.checked);
-      applyFilters();
-    });
-    
-    ratingInput.addEventListener('input', () => {
-      const value = parseFloat(ratingInput.value) || 0;
-      localStorage.setItem('amazon-min-rating', value.toString());
-      applyFilters();
-    });
-    
-    reviewCountInput.addEventListener('input', () => {
-      const value = parseInt(reviewCountInput.value) || 0;
-      localStorage.setItem('amazon-min-reviews', value.toString());
-      applyFilters();
-    });
 
-    // Initialize the state of other controls based on master toggle
-    const filtersEnabled = masterCheckbox.checked;
-    const controls = [sponsoredCheckbox, ratingInput, reviewCountInput];
-    controls.forEach(control => {
-      control.disabled = !filtersEnabled;
-      control.style.opacity = filtersEnabled ? '1' : '0.5';
-    });
-    
-    const labels = [sponsoredToggle, ratingFilter, reviewCountFilter];
-    labels.forEach(label => {
-      label.style.opacity = filtersEnabled ? '1' : '0.5';
-    });
+      value.replaceWith(input);
+      input.focus();
+      input.select();
+    };
 
-    filterContainer.appendChild(masterToggle);
-    filterContainer.appendChild(sponsoredToggle);
-    filterContainer.appendChild(ratingFilter);
-    filterContainer.appendChild(reviewCountFilter);
+    value.addEventListener('click', startEdit);
 
-    return filterContainer;
+    group.appendChild(iconLabel);
+    group.appendChild(value);
+    return group;
   };
 
   // Check if we're on a search results page and apply filters
   const handleSearchResultsPage = () => {
     if (isSearchResultsPage()) {
-      // Add filter controls to the search results page with a simple, safe approach
+      // Add the filter widget to the search results page with a simple, safe approach
       setTimeout(() => {
-        if (!document.getElementById('search-results-filters')) {
-          const searchFilters = createSearchFilters();
-          
-          // Use a simple, safe floating approach that won't break Amazon's layout
-          const floatingContainer = document.createElement('div');
-          floatingContainer.id = 'amazon-filters-float';
-          floatingContainer.style.cssText = `
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            z-index: 10000;
-            background: rgba(248, 249, 250, 0.95);
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            backdrop-filter: blur(5px);
-            max-width: 400px;
-          `;
-          
-          // Dark mode support
-          if (document.body.classList.contains('dark-mode')) {
-            floatingContainer.style.background = 'rgba(42, 42, 42, 0.95)';
-            floatingContainer.style.borderColor = '#555';
-          }
-          
-          floatingContainer.appendChild(searchFilters);
-          document.body.appendChild(floatingContainer);
-          
-          console.log('Amazon filters: Added floating filter controls');
+        if (!document.getElementById('amazon-filter-widget')) {
+          document.body.appendChild(createFilterWidget());
+          console.log('Amazon filters: Added filter widget');
         }
       }, 2000); // Give Amazon time to fully load
       

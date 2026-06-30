@@ -169,167 +169,121 @@ body.dark-mode {
   opacity: 0.8;
 }
 
-/* Filter controls */
-#search-filters {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  margin-top: 15px;
-  margin-bottom: 15px;
-  width: 100%;
-  max-width: 584px;
-  font-size: 14px;
-  flex-wrap: wrap;
+/* Filter widget — collapsible chip + icon row, shown on real search-results pages */
+#amazon-filter-widget {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 10000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-.filter-toggle {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  color: #70757a;
-  font-size: 14px;
+.filter-widget-chip,
+.filter-widget-row {
+  background: rgba(30, 30, 34, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #eee;
 }
 
-.dark-mode .filter-toggle {
-  color: #aaa;
-}
-
-.filter-toggle input[type="checkbox"] {
-  margin: 0;
+.filter-widget-chip {
+  display: none;
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 
-.filter-dropdown {
+#amazon-filter-widget.collapsed .filter-widget-chip {
+  display: block;
+}
+
+#amazon-filter-widget.collapsed .filter-widget-row {
+  display: none;
+}
+
+.filter-widget-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: #70757a;
-  font-size: 14px;
-}
-
-.dark-mode .filter-dropdown {
-  color: #aaa;
-}
-
-.filter-dropdown label {
-  font-size: 14px;
-  margin: 0;
-}
-
-.filter-dropdown select {
-  padding: 2px 5px;
-  border: 1px solid #dfe1e5;
-  border-radius: 4px;
-  background-color: white;
-  color: #333;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.dark-mode .filter-dropdown select {
-  background-color: #121212;
-  color: #f1f1f1;
-  border-color: #3d3d3d;
-}
-
-.filter-dropdown select:focus {
-  outline: none;
-  border-color: #1a73e8;
-}
-
-.dark-mode .filter-dropdown select:focus {
-  border-color: #8ab4f8;
-}
-
-/* Search results page filters - floating design */
-.search-results-filters {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 14px;
-}
-
-/* Floating filter controls styling */
-.search-results-filters .filter-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: #333;
+  border-radius: 20px;
+  padding: 7px 10px;
   font-size: 13px;
-  padding: 4px 0;
+  transition: opacity 0.2s ease;
 }
 
-.search-results-filters .filter-toggle input[type="checkbox"] {
-  margin: 0;
+.filter-widget-row.filters-disabled {
+  opacity: 0.45;
+}
+
+.filter-widget-icon {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 9px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
+}
+
+.filter-widget-icon:hover {
+  opacity: 1;
+}
+
+.filter-widget-icon.active {
+  color: #34c759;
+  opacity: 1;
+}
+
+.filter-widget-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  display: inline-block;
+}
+
+.filter-widget-value-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 9px;
   cursor: pointer;
 }
 
-.search-results-filters .filter-input {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #333;
-  font-size: 13px;
-  padding: 4px 0;
-}
-
-.search-results-filters .filter-input label {
-  font-size: 13px;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.search-results-filters .filter-input input[type="number"] {
-  padding: 4px 6px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: white;
-  color: #333;
+.filter-widget-icon-label {
   font-size: 12px;
-  width: 60px;
-  text-align: center;
 }
 
-.search-results-filters .filter-input input[type="number"]:focus {
-  outline: none;
-  border-color: #1a73e8;
-  box-shadow: 0 0 0 1px rgba(26, 115, 232, 0.3);
+.filter-widget-value {
+  color: #bbb;
+  font-size: 12px;
 }
 
-/* Hide number input spinners for cleaner look */
-.search-results-filters .filter-input input[type="number"]::-webkit-outer-spin-button,
-.search-results-filters .filter-input input[type="number"]::-webkit-inner-spin-button {
+.filter-widget-edit-input {
+  width: 38px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid #34c759;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  padding: 1px 4px;
+}
+
+.filter-widget-edit-input::-webkit-outer-spin-button,
+.filter-widget-edit-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.search-results-filters .filter-input input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-/* Responsive adjustments */
 @media (max-width: 600px) {
-  #search-filters {
-    flex-direction: column;
-    gap: 10px;
+  .filter-widget-row {
+    font-size: 12px;
   }
-  
-  .filter-dropdown, .filter-toggle {
-    font-size: 13px;
-  }
-  
-  .search-results-filters {
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-  }
-  
-  .search-results-filters .filter-input,
-  .search-results-filters .filter-toggle {
-    font-size: 13px;
+
+  .filter-widget-icon,
+  .filter-widget-value-group {
+    padding: 0 6px;
   }
 }
