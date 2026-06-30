@@ -682,8 +682,10 @@
 
       const cancel = () => {
         input.removeEventListener('blur', commit);
+        localStorage.setItem(storageKey, originalValue);
         value.textContent = originalValue;
         input.replaceWith(value);
+        applyFilters();
       };
 
       input.addEventListener('input', () => {
