@@ -545,7 +545,6 @@
       paginationContainer.removeAttribute('data-filtered');
       console.log('Amazon filters: Ensured pagination container is visible');
     }
-    
   };
 
   // Create the collapsible filter widget for search results pages
@@ -658,7 +657,6 @@
 
     const value = document.createElement('span');
     value.className = 'filter-widget-value';
-    value.dataset.filter = filterKey;
     value.textContent = localStorage.getItem(storageKey) || '0';
 
     const startEdit = () => {
@@ -710,7 +708,7 @@
       input.select();
     };
 
-    value.addEventListener('click', startEdit);
+    group.addEventListener('click', startEdit);
 
     group.appendChild(iconLabel);
     group.appendChild(value);
