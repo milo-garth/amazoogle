@@ -180,10 +180,8 @@ body.dark-mode {
 
 .filter-widget-chip,
 .filter-widget-row {
-  background: rgba(20, 20, 24, 0.88);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #1c1c20;
+  border: 1px solid #3a3a3e;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   color: #eee;
 }
@@ -210,39 +208,35 @@ body.dark-mode {
   border-radius: 20px;
   padding: 7px 10px;
   font-size: 13px;
-  transition: opacity 0.2s ease;
 }
 
 .filter-widget-row.filters-disabled {
-  opacity: 0.45;
+  filter: grayscale(1);
 }
 
 .filter-widget-icon {
   background: none;
   border: none;
-  color: inherit;
+  color: #ccc;
   cursor: pointer;
   font-size: 13px;
   padding: 0 9px;
-  opacity: 0.8;
-  transition: opacity 0.15s ease;
 }
 
 .filter-widget-icon:hover {
-  opacity: 1;
+  color: #fff;
 }
 
 .filter-widget-icon.active {
   color: #34c759;
-  opacity: 1;
-  background: rgba(52, 199, 89, 0.18);
+  background: #1e3a29;
   border-radius: 6px;
 }
 
 .filter-widget-divider {
   width: 1px;
   height: 16px;
-  background: rgba(255, 255, 255, 0.15);
+  background: #444;
   display: inline-block;
 }
 
@@ -265,7 +259,7 @@ body.dark-mode {
 
 .filter-widget-edit-input {
   width: 38px;
-  background-color: rgba(15, 15, 18, 0.95) !important;
+  background-color: #0f0f12 !important;
   border: 1px solid #34c759 !important;
   border-radius: 4px;
   color: #fff !important;
